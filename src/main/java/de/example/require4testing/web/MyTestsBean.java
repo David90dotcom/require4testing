@@ -6,64 +6,102 @@ import de.example.require4testing.model.Tester;
 import de.example.require4testing.service.ExecutionService;
 import de.example.require4testing.service.TesterService;
 
-import javax.enterprise.context.RequestScoped;
-import javax.faces.context.FacesContext;
+import javax.enterprise.context.SessionScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
+import java.io.Serializable;
 import java.util.List;
-import java.util.Map;
-
-import javax.transaction.Transactional;
 
 @Named
-@RequestScoped
-public class MyTestsBean {
+@SessionScoped
+public class MyTestsBean implements Serializable {
 
-    @Inject private TesterService testerService;
-    @Inject private ExecutionService executionService;
+    private static final long serialVersionUID = 1L;
 
-    private Long testerId;
-    private Long executionId;
+    @Inject
+    private TesterService testerService;
+
+    @Inject
+    private ExecutionService executionService;
+
+    private Long selectedTesterId;
+    private Long selectedExecutionId;
     private ExecutionResult result;
     private String comment;
 
-    @Transactional
-    public List<Tester> getTesters() { return testerService.findAll(); }
-
-    public Long getTesterId() {
-        if (testerId != null) return testerId;
-        Map<String, String> p = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap();
-        String v = p.get("testerId");
-        return v == null ? null : Long.valueOf(v);
+    public List<Tester> getTesters() {
+        return testerService.findAll();
     }
-    public void setTesterId(Long testerId) { this.testerId = testerId; }
+
+    public Long getSelectedTesterId() {
+        return selectedTesterId;
+    }
+
+    public void setSelectedTesterId(Long selectedTesterId) {
+        this.selectedTesterId = selectedTesterId;
+    }
+
+    public Long getSelectedExecutionId() {
+        return selectedExecutionId;
+    }
+
+    public void setSelectedExecutionId(Long selectedExecutionId) {
+        this.selectedExecutionId = selectedExecutionId;
+    }
+
+    public ExecutionResult getResult() {
+        return result;
+    }
+
+    public void setResult(ExecutionResult result) {
+        this.result = result;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
 
     public List<Execution> getMyExecutions() {
-        Long id = getTesterId();
-        return id == null ? java.util.Collections.emptyList() : executionService.findByTester(id);
+        return selectedTesterId == null
+                ? java.util.Collections.emptyList()
+                : executionService.findByTester(selectedTesterId);
     }
 
-    public ExecutionResult[] getResults() { return ExecutionResult.values(); }
+    public ExecutionResult[] getResults() {
+        return ExecutionResult.values();
+    }
 
-    public Long getExecutionId() { return executionId; }
-    public void setExecutionId(Long executionId) { this.executionId = executionId; }
-    public ExecutionResult getResult() { return result; }
-    public void setResult(ExecutionResult result) { this.result = result; }
-    public String getComment() { return comment; }
-    public void setComment(String comment) { this.comment = comment; }
+    // Tester laden — bleibt auf derselben Seite
+    public String loadTester() {
+        selectedExecutionId = null;
+        result = null;
+        comment = null;
+        return "mytests?faces-redirect=true";
+    }
 
     public String saveResult() {
-        if (executionId == null) return "mytests?faces-redirect=true&testerId=" + getTesterId();
-        Execution e = executionService.find(executionId);
+        if (selectedExecutionId == null) {
+            return "mytests?faces-redirect=true";
+        }
+
+        Execution e = executionService.find(selectedExecutionId);
         if (e != null) {
-            if (result != null) e.setResult(result);
+            if (result != null) {
+                e.setResult(result);
+            }
             e.setComment(comment);
             executionService.update(e);
         }
-        // reset form
-        executionId = null;
+
+        // Felder zurücksetzen nach dem Speichern
+        selectedExecutionId = null;
         result = null;
         comment = null;
-        return "mytests?faces-redirect=true&testerId=" + getTesterId();
+
+        return "mytests?faces-redirect=true";
     }
 }

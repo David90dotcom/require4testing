@@ -8,25 +8,26 @@ import de.example.require4testing.service.TestCaseService;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
-import javax.faces.context.FacesContext;
 import java.util.List;
-import java.util.Map;
 
 @Named
 @RequestScoped
 public class TestCaseBean {
+
     @Inject
     private TestCaseService testCaseService;
 
     @Inject
     private RequirementService requirementService;
 
+    @Inject
+    private RequirementBean requirementBean;
+
     private TestCase form = new TestCase();
 
+    // Liest die ID direkt aus der Session über RequirementBean
     public Long getRequirementId() {
-        Map<String, String> p = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap();
-        String v = p.get("requirementId");
-        return v == null ? null : Long.valueOf(v);
+        return requirementBean.getSelectedRequirementId();
     }
 
     public Requirement getRequirement() {
@@ -36,7 +37,9 @@ public class TestCaseBean {
 
     public List<TestCase> getAllForRequirement() {
         Long id = getRequirementId();
-        return id == null ? java.util.Collections.emptyList() : testCaseService.findByRequirement(id);
+        return id == null
+                ? java.util.Collections.emptyList()
+                : testCaseService.findByRequirement(id);
     }
 
     public TestCase getForm() {
@@ -44,11 +47,14 @@ public class TestCaseBean {
     }
 
     public String create() {
-        Requirement r = getRequirement();
-        if (r == null) return "requirements?faces-redirect=true";
-        form.setRequirement(r);
+        Long requirementId = getRequirementId();
+        if (requirementId == null) {
+            return "requirements?faces-redirect=true";
+        }
+        Requirement managedRequirement = requirementService.find(requirementId);
+        form.setRequirement(managedRequirement);
         testCaseService.create(form);
         form = new TestCase();
-        return "testcases?faces-redirect=true&requirementId=" + r.getId();
+        return "testcases?faces-redirect=true";
     }
 }

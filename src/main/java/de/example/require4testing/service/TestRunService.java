@@ -1,28 +1,53 @@
 package de.example.require4testing.service;
 
 import de.example.require4testing.model.TestRun;
+import de.example.require4testing.persistence.JpaResources;
 
 import javax.enterprise.context.ApplicationScoped;
-import javax.persistence.*;
-import javax.transaction.Transactional;
+import javax.inject.Inject;
+import javax.persistence.EntityManager;
 import java.util.List;
 
 @ApplicationScoped
 public class TestRunService {
-    @PersistenceContext(unitName = "RequirePU")
-    private EntityManager em;
+
+    @Inject
+    private JpaResources jpaResources;
 
     public List<TestRun> findAll() {
-        return em.createQuery("select tr from TestRun tr order by tr.id desc", TestRun.class)
-                 .getResultList();
+        EntityManager em = jpaResources.createEntityManager();
+        try {
+            return em.createQuery(
+                    "select tr from TestRun tr order by tr.id desc",
+                    TestRun.class
+            ).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
     public TestRun find(Long id) {
-        return em.find(TestRun.class, id);
+        EntityManager em = jpaResources.createEntityManager();
+        try {
+            return em.find(TestRun.class, id);
+        } finally {
+            em.close();
+        }
     }
 
-    @Transactional
-    public void create(TestRun tr) {
-        em.persist(tr);
+    public void create(TestRun testRun) {
+        EntityManager em = jpaResources.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.persist(testRun);
+            em.getTransaction().commit();
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 }

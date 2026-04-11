@@ -1,0 +1,22 @@
+# Maven build output
+target/
+
+# Compiled Java classes
+*.class
+
+# Packaged artifacts
+*.war
+*.jar
+
+# Log files
+*.log
+
+# IDE / editor files
+.vscode/
+.idea/
+
+# Eclipse files
+.settings/
+
+# Optional Eclipse metadata
+*.tmp

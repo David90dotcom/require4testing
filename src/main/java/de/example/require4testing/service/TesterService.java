@@ -1,38 +1,74 @@
 package de.example.require4testing.service;
 
 import de.example.require4testing.model.Tester;
+import de.example.require4testing.persistence.JpaResources;
 
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
-import javax.persistence.*;
-import javax.transaction.Transactional;
+import javax.inject.Inject;
+import javax.persistence.EntityManager;
 import java.util.List;
 
 @ApplicationScoped
 public class TesterService {
-    @PersistenceContext(unitName = "RequirePU")
-    private EntityManager em;
 
-    // Prototyp: initial ein paar Tester anlegen, falls DB leer ist
+    @Inject
+    private JpaResources jpaResources;
+
     @PostConstruct
-    @Transactional
     public void initData() {
-        Long cnt = em.createQuery("select count(t) from Tester t", Long.class).getSingleResult();
-        if (cnt == 0) {
-            Tester a = new Tester(); a.setName("Alex"); a.setRoleName("Tester");
-            Tester b = new Tester(); b.setName("Sam");  b.setRoleName("Tester");
-            Tester c = new Tester(); c.setName("Kim");  c.setRoleName("Testmanager");
-            em.persist(a); em.persist(b); em.persist(c);
+        EntityManager em = jpaResources.createEntityManager();
+        try {
+            Long count = em.createQuery("select count(t) from Tester t", Long.class)
+                    .getSingleResult();
+
+            if (count == 0) {
+                em.getTransaction().begin();
+
+                Tester a = new Tester();
+                a.setName("Jonas Berger");
+                a.setRoleName("Tester");
+
+                Tester b = new Tester();
+                b.setName("Lena Nguyen");
+                b.setRoleName("Tester");
+
+                Tester c = new Tester();
+                c.setName("David Strickling");
+                c.setRoleName("Testmanager");
+
+                em.persist(a);
+                em.persist(b);
+                em.persist(c);
+
+                em.getTransaction().commit();
+            }
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
         }
     }
 
-    @Transactional
     public List<Tester> findAll() {
-        return em.createQuery("select t from Tester t order by t.id", Tester.class).getResultList();
+        EntityManager em = jpaResources.createEntityManager();
+        try {
+            return em.createQuery("select t from Tester t order by t.id", Tester.class)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
     }
 
-    @Transactional
     public Tester find(Long id) {
-        return em.find(Tester.class, id);
+        EntityManager em = jpaResources.createEntityManager();
+        try {
+            return em.find(Tester.class, id);
+        } finally {
+            em.close();
+        }
     }
 }

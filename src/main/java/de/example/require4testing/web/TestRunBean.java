@@ -13,25 +13,54 @@ import java.util.List;
 @Named
 @RequestScoped
 public class TestRunBean {
+
     @Inject
     private TestRunService service;
 
-    private TestRun form = new TestRun();
+    private TestRun form;
+    private String runDateInput;
 
     public TestRunBean() {
-        form.setRunDate(LocalDate.now());
-        form.setStatus(TestRunStatus.PLANNED);
+        resetForm();
     }
 
-    public List<TestRun> getAll() { return service.findAll(); }
-    public TestRun getForm() { return form; }
-    public TestRunStatus[] getStatuses() { return TestRunStatus.values(); }
+    public List<TestRun> getAll() {
+        return service.findAll();
+    }
+
+    public TestRun getForm() {
+        return form;
+    }
+
+    public TestRunStatus[] getStatuses() {
+        return TestRunStatus.values();
+    }
+
+    public String getRunDateInput() {
+        return runDateInput;
+    }
+
+    public void setRunDateInput(String runDateInput) {
+        this.runDateInput = runDateInput;
+    }
 
     public String create() {
+        if (runDateInput == null || runDateInput.trim().isEmpty()) {
+            form.setRunDate(LocalDate.now());
+        } else {
+            form.setRunDate(LocalDate.parse(runDateInput.trim()));
+        }
+
         service.create(form);
-        form = new TestRun();
-        form.setRunDate(LocalDate.now());
-        form.setStatus(TestRunStatus.PLANNED);
+        resetForm();
+
         return "testruns?faces-redirect=true";
+    }
+
+    private void resetForm() {
+        form = new TestRun();
+        form.setStatus(TestRunStatus.PLANNED);
+        form.setRunDate(LocalDate.now());
+        runDateInput = LocalDate.now().toString();
     }
 }

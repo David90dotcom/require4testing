@@ -13,22 +13,29 @@
 
 <div class="container mt-4">
 
-    <h2 class="mb-3">Require4Testing</h2>
-    <p class="text-muted">
-        Prototyp zur Verwaltung von Anforderungen und manuellen Testläufen
-    </p>
+    <div class="p-4 mb-4 bg-white border rounded shadow-sm">
+        <h1 class="h3 mb-2">Require4Testing</h1>
+        <p class="text-muted">
+            Willkommen bei <strong>Require4Testing</strong> – einem Prototyp zur Verwaltung von Anforderungen, 
+            Testfällen und Testergebnissen. Dieser Prototyp wurde im Rahmen einer Fallstudie zum Seminar 
+            <em>Programmierung von industriellen Informationssystemen mit Java EE (IPWA02-01)</em> von 
+            <strong>David Strickling</strong> entwickelt. Bitte wählen Sie einen Bereich aus der Navigation.
+        </p>
+    </div>
 
-    <ul class="list-group mt-4" style="max-width: 400px;">
-        <li class="list-group-item">
-            <h:link value="Requirements" outcome="requirements"/>
-        </li>
-        <li class="list-group-item">
-            <h:link value="TestRuns" outcome="testruns"/>
-        </li>
-        <li class="list-group-item">
-            <h:link value="My Tests (Tester-Sicht)" outcome="mytests"/>
-        </li>
-    </ul>
+    <div class="list-group" style="max-width: 500px;">
+        <h:link value="Requirements"
+                outcome="requirements"
+                styleClass="list-group-item list-group-item-action"/>
+
+        <h:link value="TestRuns"
+                outcome="testruns"
+                styleClass="list-group-item list-group-item-action"/>
+
+        <h:link value="My Tests (Tester-Sicht)"
+                outcome="mytests"
+                styleClass="list-group-item list-group-item-action"/>
+    </div>
 
 </div>
 
